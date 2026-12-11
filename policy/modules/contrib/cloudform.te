@@ -1,4 +1,18 @@
 policy_module(cloudform, 1.0)
+
+# ABLATION BRANCH (not for merge): rawhide policy without the PR 3380 allows;
+# run permissive so one MLS boot logs every denial that is really needed.
+gen_require(`
+	type udev_t, fsadm_t, initrc_t, ssh_keygen_t, passwd_t, dhcpc_t, ifconfig_t, setfiles_t;
+')
+permissive udev_t;
+permissive fsadm_t;
+permissive initrc_t;
+permissive ssh_keygen_t;
+permissive passwd_t;
+permissive dhcpc_t;
+permissive ifconfig_t;
+permissive setfiles_t;
 ########################################
 #
 # Declarations
@@ -9,6 +23,7 @@ attribute cloudform_domain;
 cloudform_domain_template(deltacloudd)
 cloudform_domain_template(iwhd)
 cloudform_domain_template(cloud_init)
+permissive cloud_init_t;
 
 type cloud_init_tmp_t;
 files_tmp_file(cloud_init_tmp_t)
