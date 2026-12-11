@@ -20,6 +20,9 @@ files_tmp_file(cloud_init_tmp_t)
 type cloud_init_unit_file_t;
 systemd_unit_file(cloud_init_unit_file_t)
 
+type cloud_init_var_run_t;
+files_pid_file(cloud_init_var_run_t)
+
 type cloud_var_lib_t;
 files_type(cloud_var_lib_t)
 
@@ -85,6 +88,13 @@ manage_lnk_files_pattern(cloud_init_t, cloud_var_lib_t, cloud_var_lib_t)
 
 manage_files_pattern(cloud_init_t, cloud_log_t, cloud_log_t)
 logging_log_filetrans(cloud_init_t, cloud_log_t, { file })
+
+manage_dirs_pattern(cloud_init_t, cloud_init_var_run_t, cloud_init_var_run_t)
+manage_files_pattern(cloud_init_t, cloud_init_var_run_t, cloud_init_var_run_t)
+manage_lnk_files_pattern(cloud_init_t, cloud_init_var_run_t, cloud_init_var_run_t)
+manage_fifo_files_pattern(cloud_init_t, cloud_init_var_run_t, cloud_init_var_run_t)
+manage_sock_files_pattern(cloud_init_t, cloud_init_var_run_t, cloud_init_var_run_t)
+files_pid_filetrans(cloud_init_t, cloud_init_var_run_t, dir, "cloud-init")
 
 init_dbus_chat(cloud_init_t)
 init_status(cloud_init_t)
@@ -189,11 +199,7 @@ optional_policy(`
 	sysnet_domtrans_ifconfig(cloud_init_t)
 	sysnet_read_dhcpc_state(cloud_init_t)
 	sysnet_dns_name_resolve(cloud_init_t)
-	sysnet_filetrans_cloud_net_conf(cloud_init_t)
 	sysnet_kill_dhcpc(cloud_init_t)
-	sysnet_manage_config(cloud_init_t)
-	sysnet_manage_config_dirs(cloud_init_t)
-	sysnet_manage_config_sockets(cloud_init_t)
 	sysnet_read_dhcpc_pid(cloud_init_t)
 ')
 
@@ -204,15 +210,6 @@ optional_policy(`
 optional_policy(`
 	udev_domtrans(cloud_init_t)
 	udev_manage_rules_files(cloud_init_t)
-')
-
-optional_policy(`
-	# stage unit nc connects to /run/cloud-init/share/*.sock
-	gen_require(`
-		type initrc_t, net_conf_t;
-	')
-
-	stream_connect_pattern(initrc_t, net_conf_t, net_conf_t, cloud_init_t)
 ')
 
 optional_policy(`
