@@ -1312,10 +1312,6 @@ ifdef(`distro_redhat',`
 	')
 
 	optional_policy(`
-		cloudform_init_stream_connect(initrc_t)
-	')
-
-	optional_policy(`
 		cyrus_write_data(initrc_t)
 	')
 
